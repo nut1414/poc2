@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: mssql_sandbox
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "testPassword123"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+      - ./init-scripts/mssql_init.sql:/docker-entrypoint-initdb.d/mssql_init.sql:ro
+      - ./init-scripts/generate_large_dataset.sql:/docker-entrypoint-initdb.d/generate_large_dataset.sql:ro
+    # Let MSSQL start normally first
+
+  postgres:
+    image: postgres:13
+    container_name: postgres_sandbox
+    environment:
+      POSTGRES_PASSWORD: "testPassword123"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts/postgres_init.sql:/docker-entrypoint-initdb.d/01_postgres_init.sql:ro
+      - ./init-scripts/postgres_enhanced_init.sql:/docker-entrypoint-initdb.d/02_postgres_enhanced_init.sql:ro
+
+volumes:
+  mssql_data:
+  postgres_data:
